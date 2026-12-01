@@ -1,17 +1,10 @@
 package cn.edu.whut.sept.zuul;
 
 /**
- * 维护原版游戏支持的命令名，并提供校验和帮助输出。
+ * 根据游戏的命令注册表提供校验和帮助输出。
  */
 public class CommandWords
 {
-    /**
-     * 可用命令名，排列顺序也是帮助菜单的显示顺序。
-     */
-    private static final String[] validCommands = {
-            "go", "quit", "help"
-    };
-
     /**
      * 创建命令名校验对象。
      */
@@ -27,11 +20,7 @@ public class CommandWords
      */
     public boolean isCommand(String aString)
     {
-        for(int i = 0; i < validCommands.length; i++) {
-            if(validCommands[i].equals(aString))
-                return true;
-        }
-        return false;
+        return Game.commandNames().contains(aString);
     }
 
     /**
@@ -39,7 +28,7 @@ public class CommandWords
      */
     public void showAll()
     {
-        for(String command: validCommands) {
+        for (String command : Game.commandNames()) {
             System.out.print(command + "  ");
         }
         System.out.println();

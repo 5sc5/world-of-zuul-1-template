@@ -1,5 +1,10 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
  * 《World of Zuul》是一款简单的文本冒险游戏。用户可以在一些房间组成的迷宫中探险。
@@ -15,6 +20,30 @@ package cn.edu.whut.sept.zuul;
  */
 public class Game
 {
+    /** 执行命令，并返回游戏是否应当结束。 */
+    @FunctionalInterface
+    private interface CommandHandler
+    {
+        boolean execute(Game game, Command command);
+    }
+
+    /** 命令名与处理方法，注册顺序也是帮助菜单的显示顺序。 */
+    private static final Map<String, CommandHandler> COMMAND_HANDLERS;
+
+    static {
+        Map<String, CommandHandler> handlers = new LinkedHashMap<>();
+        handlers.put("go", (game, command) -> {
+            game.goRoom(command);
+            return false;
+        });
+        handlers.put("quit", Game::quit);
+        handlers.put("help", (game, command) -> {
+            game.printHelp();
+            return false;
+        });
+        COMMAND_HANDLERS = Collections.unmodifiableMap(handlers);
+    }
+
     /**
      * 读取并解析终端输入的解析器。
      */
@@ -102,25 +131,21 @@ public class Game
      */
     private boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
-        if(command.isUnknown()) {
+        CommandHandler handler = COMMAND_HANDLERS.get(command.getCommandWord());
+        if (handler == null) {
             System.out.println("I don't know what you mean...");
             return false;
         }
+        return handler.execute(this, command);
+    }
 
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
+    /**
+     * 提供命令名，供解析器校验输入和生成帮助菜单。
+     * @return 按注册顺序排列的只读命令名集合
+     */
+    static Set<String> commandNames()
+    {
+        return COMMAND_HANDLERS.keySet();
     }
 
     // implementations of user commands:
