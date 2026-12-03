@@ -1,6 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -41,6 +43,10 @@ public class Game
             game.printHelp();
             return false;
         });
+        handlers.put("back", (game, command) -> {
+            game.goBack(command);
+            return false;
+        });
         COMMAND_HANDLERS = Collections.unmodifiableMap(handlers);
     }
 
@@ -52,12 +58,17 @@ public class Game
      * 玩家当前所在的房间，成功移动后更新。
      */
     private Room currentRoom;
+    /**
+     * 按移动顺序记录的历史房间栈，用于支持多步回退。
+     */
+    private Deque<Room> roomHistory;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
      */
     public Game()
     {
+        roomHistory = new ArrayDeque<>();
         createRooms();
         parser = new Parser();
     }
@@ -185,9 +196,31 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            roomHistory.push(currentRoom);
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行back指令，沿已走过的房间路径向前回退一步。
+     * 若带有额外参数或已处于起点，则输出提示并保持当前位置不变。
+     * @param command 待处理的回退命令
+     */
+    private void goBack(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Back where?");
+            return;
+        }
+
+        if (roomHistory.isEmpty()) {
+            System.out.println("You cannot go back any further.");
+            return;
+        }
+
+        currentRoom = roomHistory.pop();
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
