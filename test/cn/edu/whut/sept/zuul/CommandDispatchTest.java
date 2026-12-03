@@ -11,7 +11,7 @@ public final class CommandDispatchTest
 {
     private static final String ENTRANCE = "You are outside the main entrance of the university.";
     private static final String THEATER = "You are in a lecture theater.";
-    private static final String HELP = "Your command words are:\ngo  quit  help  back  look  \n";
+    private static final String HELP = "Your command words are:\ngo  quit  help  back  look  map  \n";
     private static final String GOODBYE = "> Thank you for playing.  Good bye.\n";
 
     /**

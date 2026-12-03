@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -51,6 +52,10 @@ public class Game
             game.look(command);
             return false;
         });
+        handlers.put("map", (game, command) -> {
+            game.printMap(command);
+            return false;
+        });
         COMMAND_HANDLERS = Collections.unmodifiableMap(handlers);
     }
 
@@ -66,6 +71,10 @@ public class Game
      * 按移动顺序记录的历史房间栈，用于支持多步回退。
      */
     private Deque<Room> roomHistory;
+    /**
+     * 按首次到达顺序记录的已探索房间集合，用于生成探索地图并自动去重。
+     */
+    private Set<Room> visitedRooms;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -73,6 +82,7 @@ public class Game
     public Game()
     {
         roomHistory = new ArrayDeque<>();
+        visitedRooms = new LinkedHashSet<>();
         createRooms();
         parser = new Parser();
     }
@@ -106,6 +116,7 @@ public class Game
         office.setExit("west", lab);
 
         currentRoom = outside;  // start game outside
+        visitedRooms.add(currentRoom);
     }
 
     /**
@@ -202,6 +213,7 @@ public class Game
         else {
             roomHistory.push(currentRoom);
             currentRoom = nextRoom;
+            visitedRooms.add(currentRoom);
             System.out.println(currentRoom.getLongDescription());
         }
     }
@@ -240,6 +252,28 @@ public class Game
         }
 
         System.out.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 执行map指令，按首次到达顺序输出所有已探索房间，并标记玩家当前所在位置。
+     * @param command 待处理的地图查看命令
+     */
+    private void printMap(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Map what?");
+            return;
+        }
+
+        System.out.println("Visited rooms:");
+        for (Room room : visitedRooms) {
+            if (room == currentRoom) {
+                System.out.println("- " + room.getShortDescription() + " [current]");
+            }
+            else {
+                System.out.println("- " + room.getShortDescription());
+            }
+        }
     }
 
     /**
