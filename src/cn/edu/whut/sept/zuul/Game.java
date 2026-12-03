@@ -47,6 +47,10 @@ public class Game
             game.goBack(command);
             return false;
         });
+        handlers.put("look", (game, command) -> {
+            game.look(command);
+            return false;
+        });
         COMMAND_HANDLERS = Collections.unmodifiableMap(handlers);
     }
 
@@ -220,6 +224,21 @@ public class Game
         }
 
         currentRoom = roomHistory.pop();
+        System.out.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 执行look指令，重新输出玩家当前所在房间的描述与可用出口。
+     * 该操作不会改变玩家当前位置，也不会影响回退历史。
+     * @param command 待处理的查看命令
+     */
+    private void look(Command command)
+    {
+        if (command.hasSecondWord()) {
+            System.out.println("Look at what?");
+            return;
+        }
+
         System.out.println(currentRoom.getLongDescription());
     }
 
